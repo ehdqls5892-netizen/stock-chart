@@ -52,7 +52,11 @@ def main():
         if pk and n_f < a.fmp and got.get("grades", "") < cut:
             try:
                 r = ses.get("https://financialmodelingprep.com/stable/grades", params={"symbol": sym, "apikey": pk, "limit": 5000}, timeout=20)
-                j = r.json() if r.headers.get("content-type", "").startswith("application/json") else None
+                try:
+                    j = r.json()
+                except ValueError:
+                    j = None
+                    print("FMP 응답(앞부분):", r.status_code, r.headers.get("content-type"), r.text[:160].replace(pk, "***"))
                 if isinstance(j, list):
                     H["grades"][s] = [[x.get("date", "")[:10], (x.get("action") or "").lower()[:4]] for x in j if x.get("date")]
                     got["grades"] = today.isoformat()
