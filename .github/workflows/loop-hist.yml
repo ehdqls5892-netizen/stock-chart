@@ -26,7 +26,7 @@ jobs:
         env:
           FINNHUB_KEY: ${{ secrets.FINNHUB_KEY }}
           FMP_KEY: ${{ secrets.FMP_KEY }}
-        run: python tossbot/tools/loop/hist_collect.py --out hist --fmp 150
+        run: python tossbot/tools/loop/hist_collect.py --out hist --fmp 0   # FMP 무료 키는 등급 기록이 유료 전용(402) → 안 씀 (유료로 바꾸면 150)
       - name: 올리기 (loophist 브랜치)
         run: |
           cd hist
