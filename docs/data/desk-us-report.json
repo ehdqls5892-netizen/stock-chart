@@ -1,232 +1,251 @@
 {
  "market": "us",
- "date": "2026-11-25",
+ "date": "2026-11-27",
  "plans": {
-  "DE": {
-   "name": "디어",
-   "stop": 613.76,
-   "entryLow": 620.0,
-   "entryHigh": 641.02,
-   "t1": 646.97,
+  "MU": {
+   "name": "마이크론",
+   "stop": 601.25,
+   "entryLow": 624.1,
+   "entryHigh": 646.95,
+   "t1": 704.08,
    "src": "1순위",
-   "t2": 694.01,
-   "score": 116
+   "score": 58
+  },
+  "AMD": {
+   "name": "AMD",
+   "stop": 406.03,
+   "entryLow": 415.28,
+   "entryHigh": 424.54,
+   "t1": 525.0,
+   "src": "픽",
+   "score": 56
   },
   "AVGO": {
    "name": "브로드컴",
-   "stop": 289.77,
-   "entryLow": 295.31,
-   "entryHigh": 300.86,
+   "stop": 300.86,
+   "entryLow": 306.6,
+   "entryHigh": 312.34,
    "t1": 319.76,
    "src": "픽",
    "t2": 398.47,
-   "score": 114
-  },
-  "DELL": {
-   "name": "델",
-   "stop": 290.5,
-   "entryLow": 293.78,
-   "entryHigh": 297.06,
-   "t1": 306.77,
-   "src": "픽",
-   "t2": 357.99,
-   "score": 114
-  },
-  "HPQ": {
-   "name": "HP",
-   "stop": 27.95,
-   "entryLow": 29.52,
-   "entryHigh": 31.08,
-   "t1": 32.06,
-   "src": "픽",
-   "score": 104
-  },
-  "NVDA": {
-   "name": "엔비디아",
-   "stop": 141.17,
-   "entryLow": 145.24,
-   "entryHigh": 149.3,
-   "t1": 155.38,
-   "src": "관심",
-   "t2": 190.32,
-   "score": 104
-  },
-  "AMD": {
-   "name": "AMD",
-   "stop": 402.1,
-   "entryLow": 404.06,
-   "entryHigh": 406.03,
-   "t1": 413.27,
-   "src": "관심",
-   "t2": 461.71,
-   "score": 108
-  },
-  "INTC": {
-   "name": "인텔",
-   "stop": 51.51,
-   "entryLow": 52.99,
-   "entryHigh": 54.47,
-   "t1": 54.8,
-   "src": "관심",
-   "t2": 85.17,
-   "score": 76
-  },
-  "CRWV": {
-   "name": "코어위브",
-   "stop": 39.5,
-   "entryLow": 41.03,
-   "entryHigh": 42.57,
-   "t1": 46.4,
-   "src": "관심",
-   "score": 104
-  },
-  "PLTR": {
-   "name": "팔란티어",
-   "stop": 159.64,
-   "entryLow": 161.62,
-   "entryHigh": 163.59,
-   "t1": 222.25,
-   "src": "관심",
-   "score": 92
-  }
- },
- "watch": [
-  "MRVL",
-  "TSM",
-  "MU",
-  "SNDK",
-  "AAPL",
-  "MSFT",
-  "GOOGL",
-  "TSLA",
-  "IBM",
-  "CHTR",
-  "SCCO",
-  "LIN",
-  "AMBA",
-  "NTNX",
-  "ORCL"
- ],
- "info": {
-  "DE": {
-   "name": "디어",
-   "note": "4분기 주당 이익 $3.89로 예상($4.03~$4.07)보다 낮았어요 [기사]. 대신 회사가 '2026년이",
-   "theme": ""
-  },
-  "AVGO": {
-   "name": "브로드컴",
-   "note": "오늘 브로드컴만의 새 소식은 확인불가 [확인불가]. 반도체 전체가 아침에 크게 팔렸다가 오후에 대부분 회복했",
-   "theme": ""
-  },
-  "DELL": {
-   "name": "델",
-   "note": "어제 장 마감 뒤 3분기 매출 549억 달러(예상 493억)를 발표했어요 [기사]. 1년 매출 전망도 2,0",
-   "theme": ""
-  },
-  "HPQ": {
-   "name": "HP",
-   "note": "4분기 매출 160억 달러로 예상(약 154억)보다 많았어요 [기사]. 주당 이익 $0.83으로 예상 $0.",
-   "theme": ""
-  },
-  "MRVL": {
-   "name": "마벨 테크놀로지",
-   "note": "재료 대기",
-   "theme": "AI 반도체"
-  },
-  "NVDA": {
-   "name": "엔비디아",
-   "note": "눌림목",
-   "theme": "AI 반도체"
-  },
-  "AMD": {
-   "name": "AMD",
-   "note": "눌림목",
-   "theme": "AI 반도체"
-  },
-  "TSM": {
-   "name": "TSMC",
-   "note": "눌림목",
-   "theme": "AI 반도체"
-  },
-  "MU": {
-   "name": "마이크론",
-   "note": "눌림목",
-   "theme": "AI 반도체"
-  },
-  "INTC": {
-   "name": "인텔",
-   "note": "눌림목",
-   "theme": "AI 반도체"
+   "score": 56
   },
   "SNDK": {
    "name": "샌디스크",
-   "note": "눌림목",
-   "theme": "AI 반도체"
+   "stop": 73.61,
+   "entryLow": 79.48,
+   "entryHigh": 85.36,
+   "t1": 100.04,
+   "src": "픽",
+   "score": 50
   },
-  "CRWV": {
-   "name": "코어위브",
+  "XP": {
+   "name": "XP",
+   "stop": 14.39,
+   "entryLow": 15.69,
+   "entryHigh": 16.99,
+   "t1": 20.24,
+   "src": "픽",
+   "score": 50
+  },
+  "AMZN": {
+   "name": "아마존",
+   "stop": 244.44,
+   "entryLow": 249.28,
+   "entryHigh": 254.12,
+   "t1": 266.22,
+   "src": "관심",
+   "score": 58
+  },
+  "META": {
+   "name": "메타",
+   "stop": 610.05,
+   "entryLow": 619.5,
+   "entryHigh": 628.96,
+   "t1": 650.0,
+   "src": "관심",
+   "score": 51
+  },
+  "MSFT": {
+   "name": "마이크로소프트",
+   "stop": 489.91,
+   "entryLow": 491.38,
+   "entryHigh": 492.85,
+   "t1": 496.52,
+   "src": "관심",
+   "score": 49
+  },
+  "GOOG": {
+   "name": "알파벳(구글)",
+   "stop": 271.08,
+   "entryLow": 271.76,
+   "entryHigh": 272.44,
+   "t1": 300.0,
+   "src": "관심",
+   "score": 48
+  }
+ },
+ "watch": [
+  "NVDA",
+  "PLTR",
+  "TTMI",
+  "TSLA",
+  "ANT",
+  "CDE",
+  "STX",
+  "WDC",
+  "AAPL",
+  "GNRC",
+  "BBD",
+  "INTR",
+  "NEM",
+  "VRTX",
+  "ALVO",
+  "PODD",
+  "IONS",
+  "SFM",
+  "CTRA"
+ ],
+ "info": {
+  "MU": {
+   "name": "마이크론",
+   "note": "실적 개선",
+   "theme": "AI 메모리 반등"
+  },
+  "AMD": {
+   "name": "AMD",
+   "note": "눌림목",
+   "theme": "AI 메모리 반등"
+  },
+  "AVGO": {
+   "name": "브로드컴",
+   "note": "돌파 대기",
+   "theme": "AI 메모리 반등"
+  },
+  "SNDK": {
+   "name": "샌디스크",
    "note": "재료 대기",
-   "theme": "AI 데이터센터"
+   "theme": "AI 메모리 반등"
+  },
+  "XP": {
+   "name": "XP",
+   "note": "3분기 실적에서 매출과 고객 수가 예상보다 좋았고, 앞으로 전망도 밝게 말했어요 [기사].",
+   "theme": ""
+  },
+  "AMZN": {
+   "name": "아마존",
+   "note": "재료 대기",
+   "theme": "블랙프라이데이 소비"
+  },
+  "META": {
+   "name": "메타",
+   "note": "후발 순환",
+   "theme": "블랙프라이데이 소비"
+  },
+  "MSFT": {
+   "name": "마이크로소프트",
+   "note": "후발 순환",
+   "theme": "블랙프라이데이 소비"
+  },
+  "GOOG": {
+   "name": "알파벳(구글)",
+   "note": "후발 순환",
+   "theme": "블랙프라이데이 소비"
+  },
+  "NVDA": {
+   "name": "엔비디아",
+   "note": "후발 순환",
+   "theme": "AI 메모리 반등"
   },
   "PLTR": {
    "name": "팔란티어",
    "note": "후발 순환",
-   "theme": "AI 소프트웨어"
+   "theme": "블랙프라이데이 소비"
   },
-  "AAPL": {
-   "name": "애플",
-   "note": "돌파 대기",
-   "theme": "대형 기술주"
-  },
-  "MSFT": {
-   "name": "마이크로소프트",
-   "note": "눌림목",
-   "theme": "대형 기술주"
-  },
-  "GOOGL": {
-   "name": "알파벳(구글)",
-   "note": "눌림목",
-   "theme": "대형 기술주"
+  "TTMI": {
+   "name": "TTM테크놀로지스",
+   "note": "재료 대기",
+   "theme": "AI 메모리 반등"
   },
   "TSLA": {
    "name": "테슬라",
+   "note": "후발 순환",
+   "theme": "블랙프라이데이 소비"
+  },
+  "ANT": {
+   "name": "앤트로픽",
    "note": "재료 대기",
-   "theme": "전기차"
+   "theme": "AI 메모리 반등"
   },
-  "IBM": {
-   "name": "IBM",
-   "note": "다우 상승을 이끈 종목 [기사]",
-   "theme": "AI 말고 '실물 경제' 주식으로 돈 이동"
+  "CDE": {
+   "name": "쾨르마이닝",
+   "note": "재료 대기",
+   "theme": "브라질·금"
   },
-  "CHTR": {
-   "name": "차터 커뮤니케이션즈",
-   "note": "회사 소식 없이 크게 올랐다는 기사 [기사]",
-   "theme": "AI 말고 '실물 경제' 주식으로 돈 이동"
+  "STX": {
+   "name": "시게이트",
+   "note": "후발 순환",
+   "theme": "AI 메모리 반등"
   },
-  "SCCO": {
-   "name": "서던코퍼",
-   "note": "구리 회사. 소재 업종 1등 [기사]",
-   "theme": "AI 말고 '실물 경제' 주식으로 돈 이동"
+  "WDC": {
+   "name": "웨스턴디지털",
+   "note": "후발 순환",
+   "theme": "AI 메모리 반등"
   },
-  "LIN": {
-   "name": "린데",
-   "note": "산업용 가스 회사. 소재 업종 상승 [기사]",
-   "theme": "AI 말고 '실물 경제' 주식으로 돈 이동"
+  "AAPL": {
+   "name": "애플",
+   "note": "후발 순환",
+   "theme": "블랙프라이데이 소비"
   },
-  "AMBA": {
-   "name": "암바렐라",
-   "note": "메모리 값 때문에 전망 하향 [기사]",
-   "theme": "AI 투자 걱정 + 실적 실망주 급락"
+  "GNRC": {
+   "name": "제너락",
+   "note": "재료 대기",
+   "theme": "원자재·실물"
   },
-  "NTNX": {
-   "name": "뉴타닉스",
-   "note": "CEO 퇴임 예고 [기사]",
-   "theme": "AI 투자 걱정 + 실적 실망주 급락"
+  "BBD": {
+   "name": "브라데스코",
+   "note": "회장이 재무장관에 지명됐어요 [기사]",
+   "theme": "브라질·금"
   },
-  "ORCL": {
-   "name": "오라클",
-   "note": "AI 데이터센터에 돈을 많이 쓰는 회사 [기사]",
-   "theme": "AI 투자 걱정 + 실적 실망주 급락"
+  "INTR": {
+   "name": "인터앤코",
+   "note": "브라질 디지털 은행 [기사]",
+   "theme": "브라질·금"
+  },
+  "NEM": {
+   "name": "뉴몬트",
+   "note": "금광 대장, 상승(숫자 확인불가) [기사]",
+   "theme": "브라질·금"
+  },
+  "VRTX": {
+   "name": "버텍스",
+   "note": "신장병 신약 심사가 2027년 2월까지 늘어났어요 [기사]",
+   "theme": "헬스케어 약세"
+  },
+  "ALVO": {
+   "name": "알보텍",
+   "note": "미국 법원이 복제약 판매 금지 가처분을 내렸어요. 회사는 항소 예정 [기사]",
+   "theme": "헬스케어 약세"
+  },
+  "PODD": {
+   "name": "인슐렛",
+   "note": "헬스케어 약세 [기사]",
+   "theme": "헬스케어 약세"
+  },
+  "IONS": {
+   "name": "아이오니스",
+   "note": "헬스케어 약세 [기사]",
+   "theme": "헬스케어 약세"
+  },
+  "SFM": {
+   "name": "스프라우츠",
+   "note": "방어 소비주 약세 [기사]",
+   "theme": "헬스케어 약세"
+  },
+  "CTRA": {
+   "name": "코테라에너지",
+   "note": "에너지주인데 크게 빠졌어요. 이유 미확인 [확인불가]",
+   "theme": "헬스케어 약세"
   }
  }
 }
