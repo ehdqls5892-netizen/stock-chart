@@ -1,0 +1,26 @@
+name: 코인 단타 시험 (1시간봉 · 바이낸스 공개 자료)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  bt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: 1시간봉 받기 (2019~)
+        run: python tossbot/tools/coin/coin_data.py coin 2019
+      - name: 시험
+        run: python tossbot/tools/coin/coin_bt.py coin/coin-1h.pkl.gz | tee coin/result.txt
+      - name: 결과 올리기 (coinbt 브랜치)
+        run: |
+          cd coin
+          git init -q && git checkout -q -b coinbt
+          git config user.name "cof-bot" && git config user.email "cof-bot@users.noreply.github.com"
+          git add -A && git commit -qm "코인 시험 $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" coinbt
