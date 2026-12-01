@@ -8,6 +8,7 @@
   B CIS 돌파      40% : 20일 신고가 + 거래량 1.5배 + BTC 50일선 위 → 다음날 시작에 삼. 전일 저가 깨면 즉시 팖. 8칸(칸당 5%).
                          물타기 없음. (사용자가 보내준 'CIS 매매법' 그대로)
   C 급락 반등      20% : 1시간봉 24시간 −15% 급락 뒤 강한 양봉 → 다음 시간에 삼. 손절 −5% · 최대 24시간. 5칸(칸당 4%).
+                         단, 바이낸스 선물 펀딩비가 0.03%↑(롱 쏠림)이면 안 삼.
 위험 관리
   - 하루 손실 −6% 넘으면 그날 새로 안 삼 · 고점 대비 −25% 넘으면 새 진입 크기 절반
   - 업비트 '유의' 코인, 하루 거래대금 10억원 미만, 스테이블코인(USDT·USDC) 제외
@@ -121,6 +122,22 @@ def above_ma(dc, n=A_MA):
     return dc[-1]["c"] > sum(x["c"] for x in dc[-n:]) / n
 
 
+C2_FUND_MAX = 0.0003         # 급락인데 롱이 아직 몰려 있으면(펀딩비 0.03%↑) 더 털릴 수 있어 안 삼 — 2019~22 206건 거래당 −1.0%
+
+
+def funding_24h(coin):
+    """바이낸스 선물 직전 24시간(3번) 평균 펀딩비. 못 받으면 None (그땐 거르지 않음)."""
+    sym = {"SHIB": "1000SHIB", "PEPE": "1000PEPE", "BONK": "1000BONK"}.get(coin, coin) + "USDT"
+    try:
+        r = requests.get("https://fapi.binance.com/fapi/v1/fundingRate", params={"symbol": sym, "limit": 3}, timeout=8)
+        if r.status_code != 200:
+            return None
+        xs = [float(x["fundingRate"]) for x in r.json()]
+        return sum(xs) / len(xs) if xs else None
+    except Exception:
+        return None
+
+
 def c2_signal(hc):
     if len(hc) < 25:
         return False
@@ -174,6 +191,7 @@ class Trader:
     def __init__(self, notify=None, get=None, book=None):
         self.notify = notify or (lambda t: None)
         self.get = get or _get
+        self.funding = funding_24h if get is None else (lambda c: None)
         self.b = book or Book()
         self.px = {}
         self.uni = []
@@ -296,7 +314,11 @@ class Trader:
         if hits:
             self.prices(hits)
         for c in hits:
-            self._buy("C", c, "24시간 −15% 급락 뒤 강한 양봉", {"stop": None})
+            f = self.funding(c)
+            if f is not None and f >= C2_FUND_MAX:
+                self.notify(f"⛔ [연습] 급락 반등 {c} 안 삼: 선물 펀딩비 {f * 100:.3f}% (롱이 아직 몰려 있음 → 더 털릴 위험)")
+                continue
+            self._buy("C", c, "24시간 −15% 급락 뒤 강한 양봉" + (f" · 펀딩비 {f * 100:.3f}%" if f is not None else ""), {"stop": None})
         self.b.save()
         return hits
 

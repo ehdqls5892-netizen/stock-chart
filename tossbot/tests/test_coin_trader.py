@@ -84,6 +84,17 @@ def run():
         assert CT.c2_signal(hc), "−16% 급락 뒤 강한 양봉"
         hc[-1]["c"] = 81
         assert not CT.c2_signal(hc), "꼬리만 긴 양봉은 아님"
+        # 급락 반등 + 펀딩비 과열이면 안 삼
+        t.uni = ["BBB"]; t.b.s["day"]["eq0"] = t.b.equity(t.px)
+        f.hours = hc[:-1] + [dict(t="y", o=80, h=84.5, l=79, c=84)]
+        t.funding = lambda c: 0.0005
+        orig = CT.hour_candles; CT.hour_candles = lambda g, c, n=26: f.hours
+        t.hourly()
+        assert "C:BBB" not in t.b.s["pos"] and any("펀딩비" in m for m in msgs)
+        t.funding = lambda c: -0.0001
+        t.hourly()
+        assert "C:BBB" in t.b.s["pos"], "펀딩비 낮으면 삼"
+        CT.hour_candles = orig
         s = t.status()
         assert "연습 계좌" in s and "실제 주문 없음" in s
         print("코인 자동매매 점검 통과 ✅", len(msgs), "개 알림")
