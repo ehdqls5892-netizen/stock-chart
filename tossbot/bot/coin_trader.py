@@ -138,6 +138,33 @@ def funding_24h(coin):
         return None
 
 
+def coin_news(coin, n=8):
+    """구글 뉴스 최근 24시간 제목 (영어·한국어)."""
+    import re as _re
+    from urllib.parse import quote
+    out = []
+    for q, hl in ((f"{coin} crypto", "hl=en-US&gl=US&ceid=US:en"), (f"{coin} 코인", "hl=ko&gl=KR&ceid=KR:ko")):
+        try:
+            r = requests.get(f"https://news.google.com/rss/search?q={quote(q + ' when:1d')}&{hl}", timeout=8)
+            out += [_re.sub(r"<.*?>", "", x) for x in _re.findall(r"<item>.*?<title>(.*?)</title>", r.text, _re.S)[:n]]
+        except Exception:
+            pass
+    return out[: 2 * n]
+
+
+def ai_vet(coin, sleeve, why, facts, call=None):
+    """영상의 'VET'처럼 AI에게 사도 되는지 묻기. 지금은 기록만 (막지 않음) → 30건 넘으면 AI 찬성/반대 성적 비교해서 쓸지 결정."""
+    from . import news_judge as NJ
+    heads = coin_news(coin)
+    prompt = (f"너는 15년차 코인 트레이더. 자동매매가 업비트 {coin} 을(를) 사려고 함. 방식: {NAME[sleeve]} ({why}).\n"
+              f"차트 사실: {facts}\n최근 24시간 뉴스 제목:\n" + "\n".join(f"- {h}" for h in heads) +
+              "\n상장폐지·해킹·거래정지·대규모 물량 해제 같은 큰 악재가 있으면 no. 그 외엔 차트 규칙을 존중해 yes 쪽으로. "
+              'JSON 만: {"vote":"yes"|"no","conf":0~1,"why":"한 줄"}')
+    model = os.getenv("CLAUDE_MODEL", "").strip() or "claude-opus-5-5"
+    d = (call or NJ._call)(prompt, model) or {}
+    return dict(vote=d.get("vote"), conf=d.get("conf"), why=str(d.get("why", ""))[:120], n_news=len(heads), err=NJ.LAST_ERR if not d else None)
+
+
 def c2_signal(hc):
     if len(hc) < 25:
         return False
@@ -180,7 +207,8 @@ class Book:
         got = p["qty"] * fill * (1 - FEE)
         self.s["cash"] += got
         rec = dict(sleeve=p["sleeve"], coin=p["coin"], t0=p["t"], t1=int(time.time()), entry=p["entry"], exit=fill,
-                   krw=round(got - p["cost"]), ret=round((got / p["cost"] - 1) * 100, 3), why_in=p["why"], why_out=why)
+                   krw=round(got - p["cost"]), ret=round((got / p["cost"] - 1) * 100, 3), why_in=p["why"], why_out=why,
+                   ai=(p.get("ai") or {}).get("vote"))
         with open(log_dir() / "trades.jsonl", "a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
         return rec
@@ -192,6 +220,7 @@ class Trader:
         self.notify = notify or (lambda t: None)
         self.get = get or _get
         self.funding = funding_24h if get is None else (lambda c: None)
+        self.vet = ai_vet if get is None else None
         self.b = book or Book()
         self.px = {}
         self.uni = []
@@ -242,6 +271,15 @@ class Trader:
         if not size or not px:
             return None
         p = self.b.buy(key, sleeve, coin, size, px, why, extra)
+        if p and sleeve != "A" and self.vet:
+            def bg(p=p, coin=coin):
+                try:
+                    p["ai"] = self.vet(coin, sleeve, why, f"현재가 {px:,.4g}원")
+                    if p["ai"].get("vote") == "no":
+                        self.notify(f"🤖 [연습·참고만] AI는 {coin} 매수 반대: {p['ai'].get('why')}")
+                except Exception:
+                    pass
+            threading.Thread(target=bg, daemon=True).start()
         if p:
             self.notify(f"🟢 [연습] {NAME[sleeve]} {coin} 매수 {p['cost']:,.0f}원 @ {p['entry']:,.4g}원 · {why}")
         return p
@@ -404,6 +442,10 @@ def report(days=7, short=False) -> str:
         w = sum(r["krw"] > 0 for r in rs)
         L.append(f"{'합계' if s is None else NAME[s]}: {len(rs)}건 승률 {w / len(rs) * 100:.0f}% 손익 {sum(r['krw'] for r in rs):+,}원")
     if not short:
+        for v, nm in (("yes", "AI 찬성"), ("no", "AI 반대")):
+            rs = [r for r in T if r.get("ai") == v]
+            if rs:
+                L.append(f"{nm}였던 거래: {len(rs)}건 평균 {sum(r['ret'] for r in rs) / len(rs):+.2f}% (AI 의견은 아직 기록만, 막지 않음)")
         L.append("기준: 8년 시험에서 CIS 돌파 승률은 35~40% 정도(작게 자주 잃고 크게 범). 승률 낮다고 고장 아님.")
     return "\n".join(L)
 
