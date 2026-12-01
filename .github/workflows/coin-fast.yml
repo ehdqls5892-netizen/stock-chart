@@ -14,7 +14,10 @@ jobs:
           python-version: "3.12"
       - run: pip install requests numpy
       - name: 1분봉 받고 시험
-        run: mkdir -p coinfast && python tossbot/tools/coin/coin_fast.py coinfast | tee coinfast/result-fast.txt
+        run: |
+          mkdir -p coinfast && python tossbot/tools/coin/coin_fast.py coinfast | tee coinfast/result-fast.txt
+          pip install requests >/dev/null; python tossbot/tools/coin/coin_data.py coinfast 2019 >/dev/null
+          python tossbot/tools/coin/coin_vembit.py coinfast/coin-1h.pkl.gz coinfast/coin-1m.pkl.gz | tee coinfast/result-vembit.txt
       - name: 결과 올리기 (coinfast 브랜치, 자료는 크면 뺌)
         run: |
           cd coinfast
