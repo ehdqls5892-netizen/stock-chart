@@ -899,6 +899,12 @@ def main():
     MB.make(tc)
     from . import alerts as AL
     AL.start()                                   # 장중 급등·급락 감시 → 휴대폰 앱 알림
+    try:
+        if (json.loads((Path(__file__).resolve().parents[1] / "config.json").read_text(encoding="utf-8")).get("coin_paper") or {}).get("enabled"):
+            from . import coin_paper as CP
+            CP.start(lambda t: say(tc, t))       # 코인 초단타 연습 기록 (실제 주문 없음)
+    except Exception as e:
+        print("코인 연습 기록 시작 오류:", e)
     MB.start_refresh()                           # 20분마다 데스크·후보·보유 종목 판정 다시 (악재로 바뀌면 알림)
     if tc.enabled:
         tc.start()

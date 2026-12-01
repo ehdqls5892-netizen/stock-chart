@@ -293,6 +293,9 @@ class TelegramControl:
             return
         if t in ("스윙", "🧭 스윙", "/swing"):
             return self.send(self.swing_text())
+        if t.replace(" ", "").startswith("코인기록") or t.startswith("🪙"):
+            from . import coin_paper as CP
+            return self.send(CP.report(30 if "30" in t else 7))
         if t.replace(" ", "").startswith("실전점검"):
             from pathlib import Path
             from types import SimpleNamespace
