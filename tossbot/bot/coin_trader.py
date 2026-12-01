@@ -33,6 +33,7 @@ W = {"A": 0.40, "B": 0.40, "C": 0.20}
 SLOTS = {"B": 8, "C": 5}
 A_COINS = ["BTC", "ETH"]
 UNIVERSE_N = 40
+MIN_AGE = 120                 # 상장 4달 미만 새 코인 제외 (시험한 코인들은 오래된 큰 코인 → 같은 조건으로)
 MIN_VALUE = 1_000_000_000
 STABLE = {"USDT", "USDC", "USDS", "DAI", "TUSD", "USDE"}
 DAY_LOSS_STOP = 0.06
@@ -102,7 +103,7 @@ def universe(get):
         tk += get("/ticker", markets=",".join(codes[i:i + 100])) or []
     tk = [t for t in tk if (t.get("acc_trade_price_24h") or 0) >= MIN_VALUE]
     tk.sort(key=lambda t: -(t.get("acc_trade_price_24h") or 0))
-    return [ok[t["market"]] for t in tk[:UNIVERSE_N]]
+    return [ok[t["market"]] for t in tk[:UNIVERSE_N * 2]]       # 후보 80개 → daily()에서 20일 평균 거래대금 상위 40개로 줄임
 
 
 def cis_signal(dc):
@@ -236,15 +237,19 @@ class Trader:
 
     # 하루 한 번 (오전 9시 1분, 일봉 마감 뒤)
     def daily(self):
-        self.uni = universe(self.get)
-        coins = sorted(set(self.uni) | set(A_COINS) | {p["coin"] for p in self.b.s["pos"].values()})
+        cand = universe(self.get)
+        coins = sorted(set(cand) | set(A_COINS) | {p["coin"] for p in self.b.s["pos"].values()})
         self.dc = {}
         for c in coins:
             try:
-                self.dc[c] = day_candles(self.get, c, 60)
+                self.dc[c] = day_candles(self.get, c, 200)
             except Exception:
                 pass
             time.sleep(0.12)
+        # 하루 반짝 몰린 코인 말고 꾸준히 거래 많은 코인: 상장 4달↑ + 20일 평균 거래대금 상위 40
+        ok = [c for c in cand if len(self.dc.get(c) or []) >= MIN_AGE]
+        ok.sort(key=lambda c: -sum(x["v"] for x in self.dc[c][-20:]))
+        self.uni = ok[:UNIVERSE_N]
         self.prices(coins)
         btc = self.dc.get("BTC") or []
         btc_up = bool(above_ma(btc))
@@ -279,7 +284,7 @@ class Trader:
     # 매시 정각 30초 뒤 (1시간봉 마감 뒤)
     def hourly(self):
         if not self.uni:
-            self.uni = universe(self.get)
+            self.uni = universe(self.get)[:UNIVERSE_N]
         hits = []
         for c in self.uni:
             try:

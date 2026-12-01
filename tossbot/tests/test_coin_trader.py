@@ -25,9 +25,9 @@ def mk_days(n, start=100.0, step=0.0, last=None):
 class Fake:
     def __init__(self):
         self.px = {"BTC": 200.0, "ETH": 50.0, "AAA": 120.0, "BBB": 10.0, "USDT": 1400}
-        self.days = {"BTC": mk_days(61, 100, 1), "ETH": mk_days(61, 100, -1), "BBB": mk_days(61, 10, 0),
+        self.days = {"BTC": mk_days(150, 100, 1), "ETH": mk_days(150, 100, -1), "BBB": mk_days(150, 10, 0),
                      # AAA: 20일 신고가 + 거래량 3배로 마감
-                     "AAA": mk_days(61, 100, 0, last=dict(trade_price=115, high_price=116, low_price=101, candle_acc_trade_price=3e10))}
+                     "AAA": mk_days(150, 100, 0, last=dict(trade_price=115, high_price=116, low_price=101, candle_acc_trade_price=3e10))}
 
     def __call__(self, path, **p):
         if path == "/market/all":
