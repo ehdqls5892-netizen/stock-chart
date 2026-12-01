@@ -1,0 +1,25 @@
+name: 코인 초단타 시험 (1분봉 · 바이낸스 공개 자료)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests numpy
+      - name: 1분봉 받고 시험
+        run: mkdir -p coinfast && python tossbot/tools/coin/coin_fast.py coinfast | tee coinfast/result-fast.txt
+      - name: 결과 올리기 (coinfast 브랜치, 자료는 크면 뺌)
+        run: |
+          cd coinfast
+          find . -size +95M -delete
+          git init -q && git checkout -q -b coinfast
+          git config user.name "cof-bot" && git config user.email "cof-bot@users.noreply.github.com"
+          git add -A && git commit -qm "코인 초단타 시험 $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" coinfast
