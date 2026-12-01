@@ -168,6 +168,12 @@ function vHome(){
   let h=`<div class="card"><div class="muted small">보유 평가손익${fxok?" (원화 환산)":""}</div>
     <div class="big ${cls(tot)}">${hs.length?smoney(tot,"KR"):"보유 없음"}</div>
     ${D.month_pnl?`<div class="row" style="margin-top:8px;cursor:pointer" onclick="openProfits()"><span class="muted small">${+D.month_pnl.month.slice(5)}월 봇 판매 수익</span><span class="sp"></span><b class="${cls(D.month_pnl.KR)}">🇰🇷 ${smoney(D.month_pnl.KR,"KR")}</b><b class="${cls(D.month_pnl.US)}" style="margin-left:8px">🇺🇸 ${smoney(D.month_pnl.US,"US")}</b><span class="small muted" style="margin-left:6px">›</span></div>`:""}</div>`;
+  if(D.coin){const c=D.coin;h+=`<details class="card"><summary><b>🪙 코인 자동매매</b> <span class="chip">연습 · 실제 주문 없음</span> <b class="${cls(c.ret)}" style="float:right">${c.ret>=0?"+":""}${c.ret}%</b></summary>
+    <div class="why">평가금 ${c.eq.toLocaleString()}원 · 현금 ${c.cash.toLocaleString()}원 · 시작 ${esc(c.started||"")}</div>
+    ${c.pos.length?c.pos.map(x=>`<div class="why">${esc(x.sleeve)} <b>${esc(x.coin)}</b> <b class="${cls(x.pct)}">${x.pct>=0?"+":""}${x.pct}%</b> (${x.cost.toLocaleString()}원)</div>`).join(""):`<div class="why">보유 없음 · 조건 맞는 코인 기다리는 중</div>`}
+    ${c.n30?`<div class="why">최근 30일 ${c.n30}건 · 승률 ${c.win30}% · 손익 ${c.pnl30>=0?"+":""}${c.pnl30.toLocaleString()}원</div>`:""}
+    ${c.recent.map(r=>`<div class="why">${r.ret>=0?"🔵":"🔴"} ${esc(r.coin)} ${r.ret>=0?"+":""}${r.ret}% · ${esc(r.why)}</div>`).join("")}
+    <div class="why small muted">큰코인 추세 40% · CIS 돌파 40% · 급락 반등 20% · 업비트 시세</div></details>`}
   h+=`<div class="grid2">`+Object.entries(D.markets||{}).map(([mk,x])=>`<div class="card mk">
      <h3>${FL[mk]} ${NM[mk]}</h3><div class="muted small">${esc(x.phase||"")}</div>
      <div class="v ${cls(x.realized)}">${smoney(x.realized||0,mk)}</div><div class="muted small">오늘 확정 · 매수 ${x.trades||0}회</div>

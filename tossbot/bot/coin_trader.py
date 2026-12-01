@@ -386,6 +386,20 @@ def report(days=7, short=False) -> str:
     return "\n".join(L)
 
 
+def summary() -> dict:
+    """휴대폰 앱용 (인터넷 호출 없음: 마지막으로 받은 시세로 계산)."""
+    t = _T
+    b = t.b if t else Book()
+    px = t.px if t else {}
+    eq = b.equity(px)
+    pos = [dict(sleeve=NAME[p["sleeve"]], coin=p["coin"], pct=round((px.get(p["coin"], p["entry"]) / p["entry"] - 1) * 100, 2),
+                cost=round(p["cost"])) for p in b.s["pos"].values()]
+    T = load(30)
+    return dict(eq=round(eq), ret=round((eq / START_KRW - 1) * 100, 2), cash=round(b.s["cash"]), started=b.s.get("started"),
+                pos=pos, n30=len(T), pnl30=sum(r["krw"] for r in T), win30=round(sum(r["krw"] > 0 for r in T) / len(T) * 100) if T else None,
+                recent=[dict(coin=r["coin"], sleeve=NAME[r["sleeve"]], ret=r["ret"], why=r["why_out"]) for r in T[-5:]][::-1])
+
+
 _T = None
 
 
