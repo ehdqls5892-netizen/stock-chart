@@ -89,7 +89,7 @@ def stats(R):
 
 def port(T, K=5):
     """동시 최대 K개, 들어갈 때 계좌의 1/K 씩. 연 수익·최대 낙폭."""
-    T = sorted(T)
+    T = sorted(T, key=lambda x: (x[0], hash((x[2], x[0])) % 997))   # 같은 시각 신호는 섞어서 고름 (빨리 끝난=손절 거래만 고르는 치우침 방지)
     eq = 1.0; peak = 1.0; mdd = 0.0; openq = []
     for t0, t1, k, r in T:
         openq = [x for x in openq if x[0] > t0]
@@ -109,7 +109,7 @@ def report(name, T):
     a = [r for t0, _, _, r in T if t0 < SPLIT]; b = [r for t0, _, _, r in T if t0 >= SPLIT]
     yr = defaultdict(list)
     for t0, _, _, r in T:
-        yr[dt.datetime.utcfromtimestamp(t0).year].append(r)
+        yr[dt.datetime.fromtimestamp(t0, dt.timezone.utc).year].append(r)
     ys = " ".join(f"{y % 100}:{sum(v) / len(v) * 100:+.2f}" for y, v in sorted(yr.items()) if len(v) >= 10)
     pa = port([x for x in T if x[0] < SPLIT]); pb = port([x for x in T if x[0] >= SPLIT])
     print(f"\n■ {name}\n  2019~22: {stats(a)} | {pa}\n  2023~  : {stats(b)} | {pb}\n  연도별 거래당: {ys}", flush=True)
@@ -151,6 +151,8 @@ sim("B1 상승장 중 1시간 RSI 25 아래 눌림 (익절 2%·손절 4%·최대
     lambda x, i: up(x, i) and x["rsi"][i] is not None and x["rsi"][i] < 25, stop=0.04, take=0.02, hold=12)
 sim("B2 RSI 20 아래 (조건 없음, 익절 3%·손절 5%·최대 24시간)",
     lambda x, i: x["rsi"][i] is not None and x["rsi"][i] < 20, stop=0.05, take=0.03, hold=24)
+sim("C2 24시간 -15% 급락 뒤 강한 양봉 (최대 24시간·손절 5%) ← 2026-12-01 유일하게 두 기간 모두 통과",
+    lambda x, i: x["c"][i] / x["c"][i - 24] - 1 <= -0.15 and green_strong(x, i, 0.7), stop=0.05, hold=24)
 sim("C1 24시간 -10% 급락 뒤 강한 양봉 (최대 24시간·손절 5%)",
     lambda x, i: x["c"][i] / x["c"][i - 24] - 1 <= -0.10 and green_strong(x, i, 0.7), stop=0.05, hold=24)
 # ── 캔들 모양 ──
@@ -187,7 +189,7 @@ sim("E2 E1 + 상승장", lambda x, i: up(x, i) and x["v"][i] > 4 * avgv(x, i) an
 
 # ── 시간대 ──
 def at_hour(hr):
-    return lambda x, i: dt.datetime.utcfromtimestamp(x["t"][i + 1]).hour == hr if i + 1 < x["n"] else False
+    return lambda x, i: dt.datetime.fromtimestamp(x["t"][i + 1], dt.timezone.utc).hour == hr if i + 1 < x["n"] else False
 
 
 sim("F1 비트·이더 미국장 시간 보유 (한국 22시 매수 → 다음 날 6시 매도)", at_hour(13), stop=0.05, hold=8, coins={"BTC", "ETH"})
