@@ -1,4 +1,4 @@
-name: 코인 자동매매 실제 시세 점검 (업비트 공개 시세, 주문 없음)
+name: 코인봇 실제 시세 점검 (업비트 공개 시세, 주문 없음)
 on:
   workflow_dispatch:
 jobs:
@@ -12,18 +12,18 @@ jobs:
           python-version: "3.12"
       - run: pip install requests
       - name: 하루 판단 + 1시간 판단 한 번씩 (임시 폴더 계좌)
-        working-directory: tossbot
+        working-directory: coinbot
+        env:
+          COIN_DATA: /tmp/coindata
         run: |
           python - <<'PY'
-          import tempfile, pathlib
-          from bot import coin_trader as CT
-          d = pathlib.Path(tempfile.mkdtemp()); CT.log_dir = lambda: d
-          t = CT.Trader(notify=print, book=CT.Book(d / "s.json"))
+          from engine import trader as CT, notify
+          t = CT.Trader(notify=print)
+          t.vet = None
           info = t.daily()
           print("대상 코인", info["uni"], "개:", " ".join(t.uni))
           print("BTC 50일선 위:", info["btc_up"], "· 돌파:", info["hits"])
-          for c in ("BTC", "ETH"):
-              dc = t.dc[c]; print(c, "마지막 완성 일봉", dc[-1]["d"], dc[-1]["c"], "· 50일 평균", round(sum(x["c"] for x in dc[-50:]) / 50))
+          print("레이더:", t.radar.get("trend"), t.radar.get("near"))
           print("급락반등:", t.hourly())
           t.watch()
           print(t.status())

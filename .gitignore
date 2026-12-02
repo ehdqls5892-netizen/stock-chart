@@ -5,3 +5,9 @@ tossbot/.token.json
 tossbot/settings.json
 tossbot/logs/
 __pycache__/
+
+# 코인봇: 키·기록은 올리지 않음
+coinbot/.env
+coinbot/data/
+coinbot/.version
+coinbot/.venv/

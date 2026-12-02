@@ -14,14 +14,14 @@ jobs:
           python-version: "3.12"
       - run: pip install requests
       - name: 1시간봉 받기 (2019~)
-        run: python tossbot/tools/coin/coin_data.py coin 2019
+        run: python coinbot/research/coin_data.py coin 2019
       - name: 선물 쏠림 자료 받기 (펀딩비·미결제약정·롱숏비)
-        run: python tossbot/tools/coin/coin_futdata.py coin || true
+        run: python coinbot/research/coin_futdata.py coin || true
       - name: 시험
         run: |
           pip install numpy
-          python tossbot/tools/coin/coin_bt.py coin/coin-1h.pkl.gz | tee coin/result.txt
-          python tossbot/tools/coin/coin_trend.py coin/coin-1h.pkl.gz | tee coin/result-trend.txt
+          python coinbot/research/coin_bt.py coin/coin-1h.pkl.gz | tee coin/result.txt
+          python coinbot/research/coin_trend.py coin/coin-1h.pkl.gz | tee coin/result-trend.txt
       - name: 결과 올리기 (coinbt 브랜치)
         run: |
           cd coin

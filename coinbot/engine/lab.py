@@ -1,4 +1,5 @@
-"""코인 초단타 연습 기록 (실제 돈·주문 없음).
+"""초단타 실험실 (실제 돈·주문 없음).
+1분봉 2년 시험에선 수수료 0으로 쳐도 방향을 못 맞혔음 → 실제 흐름에서도 그런지 확인하려고 계속 기록만 함.
 
 업비트 공개 시세(키 필요 없음)를 1~2초마다 받아, 순수 차트·체결 흐름만 보는 빠른 방식 4가지를
 롱(오를 쪽)·숏(내릴 쪽) 양쪽으로 '샀다고 치고' 기록해요. 과거 통계 없이 지금 실제 흐름에서 통하는지 보는 용도.
@@ -13,7 +14,6 @@
 """
 import datetime as dt
 import json
-import os
 import threading
 import time
 from collections import deque
@@ -21,7 +21,7 @@ from pathlib import Path
 
 import requests
 
-ROOT = Path(__file__).resolve().parents[1]
+from .config import data_dir
 MARKETS = ["KRW-BTC", "KRW-ETH", "KRW-XRP", "KRW-SOL", "KRW-DOGE"]
 COST = 0.0014
 NOTIONAL = 1_000_000
@@ -36,7 +36,7 @@ NAMES = {"S1": "돌파+매수세", "S2": "평균단가 회복", "S3": "급락 �
 
 
 def log_dir() -> Path:
-    d = ROOT / "logs" / "coinpaper"
+    d = data_dir() / "lab"
     d.mkdir(parents=True, exist_ok=True)
     return d
 
@@ -200,14 +200,7 @@ class Paper:
             except Exception as e:
                 self.fail += 1
                 if self.fail in (30, 600):
-                    self.notify(f"🪙 코인 연습 기록: 업비트 시세를 못 받고 있어요 ({type(e).__name__})")
-            now = dt.datetime.now()
-            if now.hour == 23 and now.minute == 50 and self.last_daily != now.date():
-                self.last_daily = now.date()
-                try:
-                    self.notify(report(1))
-                except Exception:
-                    pass
+                    self.notify(f"초단타 실험실: 업비트 시세를 못 받고 있어요 ({type(e).__name__})")
             time.sleep(2)
 
 
@@ -223,8 +216,8 @@ def load(days=30) -> list:
 def report(days=7) -> str:
     T = load(days)
     if not T:
-        return f"🪙 코인 연습 기록 (최근 {days}일): 아직 거래 없음"
-    L = [f"🪙 코인 초단타 연습 기록 (최근 {days}일 · 실제 주문 없음 · 한 번 100만원 기준 · 비용 왕복 0.14% 뺌)"]
+        return f"초단타 실험실 (최근 {days}일): 아직 거래 없음"
+    L = [f"초단타 실험실 (최근 {days}일 · 실제 주문 없음 · 한 번 100만원 기준 · 비용 왕복 0.14% 뺌)"]
 
     def line(rs, label):
         n = len(rs)
@@ -243,12 +236,19 @@ def report(days=7) -> str:
     return "\n".join(L)
 
 
-_started = False
+def table(days=30) -> list:
+    """앱용: 방식×방향별 성적."""
+    T = load(days); out = []
+    for st in ("S1", "S2", "S3", "S4"):
+        for sd, nm in (("L", "롱"), ("S", "숏")):
+            rs = [r for r in T if r["st"] == st and r["side"] == sd]
+            if rs:
+                out.append(dict(name=f"{NAMES[st]} {nm}", n=len(rs), win=round(sum(r["ret"] > 0 for r in rs) / len(rs) * 100),
+                                avg=round(sum(r["ret"] for r in rs) / len(rs), 3), krw=sum(r["krw"] for r in rs)))
+    return out
 
 
 def start(notify=None):
-    global _started
-    if _started or os.getenv("TOSSBOT_OFFLINE") == "1":
-        return
-    _started = True
-    threading.Thread(target=Paper(notify).loop, daemon=True).start()
+    p = Paper(notify)
+    threading.Thread(target=p.loop, daemon=True).start()
+    return p

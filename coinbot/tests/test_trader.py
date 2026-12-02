@@ -1,9 +1,12 @@
-"""코인 자동매매(연습) 점검: 가짜 업비트 시세로 찾기→위험검사→사기→팔기 흐름."""
+"""코인봇 엔진 점검: 가짜 업비트 시세로 찾기→위험검사→사기→팔기 흐름 (인터넷 안 씀)."""
 import datetime as dt
+import os
 import tempfile
 from pathlib import Path
 
-from bot import coin_trader as CT
+os.environ["COIN_DATA"] = tempfile.mkdtemp()
+from engine import market as MK  # noqa: E402
+from engine import trader as CT  # noqa: E402
 
 
 def mk_days(n, start=100.0, step=0.0, last=None):
@@ -43,11 +46,11 @@ class Fake:
 
 def run():
     with tempfile.TemporaryDirectory() as d:
-        CT.log_dir = lambda: Path(d)
         msgs = []
         f = Fake()
         t = CT.Trader(notify=msgs.append, get=f, book=CT.Book(Path(d) / "s.json"))
         CT.time.sleep = lambda s: None
+        assert t.vet is None and t.b.s['paused'] is False
         info = t.daily()
         pos = t.b.s["pos"]
         assert "USDT" not in t.uni, "스테이블코인 제외"
@@ -88,15 +91,26 @@ def run():
         t.uni = ["BBB"]; t.b.s["day"]["eq0"] = t.b.equity(t.px)
         f.hours = hc[:-1] + [dict(t="y", o=80, h=84.5, l=79, c=84)]
         t.funding = lambda c: 0.0005
-        orig = CT.hour_candles; CT.hour_candles = lambda g, c, n=26: f.hours
+        orig = MK.hour_candles; MK.hour_candles = lambda g, c, n=26: f.hours
         t.hourly()
         assert "C:BBB" not in t.b.s["pos"] and any("펀딩비" in m for m in msgs)
         t.funding = lambda c: -0.0001
         t.hourly()
         assert "C:BBB" in t.b.s["pos"], "펀딩비 낮으면 삼"
-        CT.hour_candles = orig
+        MK.hour_candles = orig
         s = t.status()
-        assert "연습 계좌" in s and "실제 주문 없음" in s
+        assert "연습 계좌" in s
+        # 멈춤: 새 매수 안 함, 팔기는 계속
+        t.set_paused(True)
+        assert t.gate("B") == 0 and t.gate("A") == 0
+        t.set_paused(False)
+        # 레이더·앱 요약
+        r = t.b.s["radar"]
+        assert r["btc_up"] is True and r["trend"]["BTC"]["up"] and r["hits"][0]["coin"] == "AAA", r
+        t.snapshot()
+        sm = CT.summary(t)
+        assert sm["sleeves"]["C"]["used"] == 1 and sm["all"]["n"] >= 2 and CT.equity_hist()
+        assert any(p["coin"] == "BBB" and p["stop"] for p in sm["pos"])
         print("코인 자동매매 점검 통과 ✅", len(msgs), "개 알림")
 
 

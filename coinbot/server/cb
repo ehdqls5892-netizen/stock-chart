@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# 코인봇 서버 명령. 예: cb 상태
+DIR="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+cd "$DIR"
+case "$1" in
+  상태|status)   systemctl status coinbot --no-pager | head -12 ;;
+  기록|log)      journalctl -u coinbot -n 80 --no-pager -o cat ;;
+  실시간|follow) journalctl -u coinbot -f -o cat ;;
+  재시작|restart) sudo systemctl restart coinbot && echo "코인봇 다시 켰어요" ;;
+  끄기|stop)     sudo systemctl stop coinbot && echo "코인봇을 껐어요" ;;
+  키|env)        nano .env && sudo systemctl restart coinbot ;;
+  업데이트|update) curl -fsSL "https://raw.githubusercontent.com/ehdqls5892-netizen/stock-chart/main/coinbot/server/install.sh" | bash ;;
+  앱|app)
+    if ! command -v tailscale >/dev/null 2>&1 || ! tailscale status >/dev/null 2>&1; then
+      echo "Tailscale 이 아직 없어요. 주식 로봇에서 'tb 앱' 을 먼저 하거나: curl -fsSL https://tailscale.com/install.sh | sh && sudo tailscale up"; exit 1
+    fi
+    sudo tailscale serve --bg --https=8443 8788 >/dev/null || { echo "앱 주소 열기 실패"; exit 1; }
+    U=$(tailscale status --json | python3 -c "import json,sys;print(json.load(sys.stdin)['Self']['DNSName'].rstrip('.'))")
+    echo "✅ 코인봇 앱 주소: https://$U:8443/"
+    echo "   휴대폰 Tailscale 켜고 Safari 로 열기 → 공유 → '홈 화면에 추가' (주식 앱과 따로 아이콘이 생겨요)" ;;
+  *) echo "cb 상태 | cb 기록 | cb 실시간 | cb 재시작 | cb 끄기 | cb 키 | cb 업데이트 | cb 앱" ;;
+esac

@@ -253,13 +253,6 @@ def home() -> dict:
         s["nobuy"] = nobuy_state()
     except Exception:
         s["nobuy"] = {}
-    try:
-        cfg = json.loads((DIR.parent / "config.json").read_text(encoding="utf-8"))
-        if (cfg.get("coin_bot") or {}).get("enabled"):
-            from . import coin_trader as CT
-            s["coin"] = CT.summary()
-    except Exception:
-        s["coin"] = None
     return s
 
 
