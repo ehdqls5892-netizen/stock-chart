@@ -20,7 +20,7 @@ TESTS = ["tests.test_trader", "tests.test_lab", "tests.test_web"]
 STATE = {"running": False, "msg": "", "t": 0}
 
 
-def latest() -> str | None:
+def latest():
     try:
         r = requests.get(f"https://api.github.com/repos/{REPO}/commits", params={"path": "coinbot", "per_page": 1}, timeout=20)
         return r.json()[0]["sha"][:7]
@@ -33,7 +33,11 @@ def _apply(sha: str, notify):
     tmp = Path(tempfile.mkdtemp())
     try:
         r = requests.get(f"https://codeload.github.com/{REPO}/tar.gz/refs/heads/main", timeout=120)
-        tarfile.open(fileobj=io.BytesIO(r.content), mode="r:gz").extractall(tmp, filter="data")
+        tf = tarfile.open(fileobj=io.BytesIO(r.content), mode="r:gz")
+        try:
+            tf.extractall(tmp, filter="data")
+        except TypeError:                      # 옛 파이썬
+            tf.extractall(tmp)
         src = next(tmp.glob("*/coinbot"))
         STATE["msg"] = "새 버전 시험 중…"
         env = dict(os.environ, COIN_DATA=str(tmp / "testdata"))
