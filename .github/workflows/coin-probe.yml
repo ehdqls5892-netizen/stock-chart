@@ -28,3 +28,16 @@ jobs:
           t.watch()
           print(t.status())
           PY
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 새 서버에 설치하듯 한 줄 설치 → 서비스·앱 확인
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/${{ github.repository }}/main/coinbot/server/install.sh | bash || true
+          sleep 15
+          systemctl is-active coinbot
+          curl -s http://127.0.0.1:8788/ | grep -o "<title>[^<]*</title>"
+          curl -s http://127.0.0.1:8788/api/state | python3 -c "import json,sys;s=json.load(sys.stdin);print('평가금',s['eq'],'버전',s['ver'],'멈춤',s['paused'])"
+          cb 상태 | head -5
+          journalctl -u coinbot -n 20 --no-pager -o cat
