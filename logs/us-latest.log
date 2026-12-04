@@ -14,5 +14,5 @@ FMP 응답 TDY 402 Premium Query Parameter: 'Special Endpoint : This value set f
 FMP 목표가 0종목
 Finnhub 애널리스트 의견 503종목
 FRED 경제 지표 7개
-시장 정보 30개 → store/macro/2026-12-03-us.csv
-완료 503개 · 오류 없음 503 · 추정치 있음 502 → store/us/2026-12-03.csv
+시장 정보 30개 → store/macro/2026-12-04-us.csv
+완료 503개 · 오류 없음 503 · 추정치 있음 502 → store/us/2026-12-04.csv
