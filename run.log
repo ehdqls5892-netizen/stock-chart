@@ -1,0 +1,7 @@
+16:12:30 KRX 확인 실패 20261204 KeyError("None of [Index(['시가', '고가', '저가', '종가'], dtype='object')] are in the [columns]")
+16:12:31 KRX 확인 실패 20261203 KeyError("None of [Index(['시가', '고가', '저가', '종가'], dtype='object')] are in the [columns]")
+16:12:31 KRX 확인 실패 20261202 KeyError("None of [Index(['시가', '고가', '저가', '종가'], dtype='object')] are in the [columns]")
+16:12:31 KRX 방식 실패 → 야후 방식으로: RuntimeError('KRX 응답 없음')
+16:12:33 야후로 받기 · 한국 목록 2589
+16:15:14 야후 한국 시세 2537
+16:15:35 kr: 2537종목 저장 · asOf 2026-12-03
